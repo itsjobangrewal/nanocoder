@@ -149,6 +149,26 @@ test('formatCronHuman formats monthly pattern', t => {
 	t.is(formatCronHuman('30 18 15 * *'), 'monthly on day 15 at 18:30');
 });
 
+test('formatCronHuman returns raw expression for #, L, ?, and W modifiers', t => {
+	// All of these are valid cron expressions that should not be misformatted
+	t.is(validateCron('0 9 * * 1#2'), null);
+	t.is(validateCron('0 9 L * *'), null);
+	t.is(validateCron('0 9 * * ?'), null);
+	t.is(validateCron('0 9 15W * *'), null);
+
+	t.is(formatCronHuman('0 9 * * 1#2'), '0 9 * * 1#2');
+	t.is(formatCronHuman('0 9 * * MON#2'), '0 9 * * MON#2');
+	t.is(formatCronHuman('0 9 * * 5L'), '0 9 * * 5L');
+	t.is(formatCronHuman('0 9 L * *'), '0 9 L * *');
+	t.is(formatCronHuman('0 9 LW * *'), '0 9 LW * *');
+	t.is(formatCronHuman('0 9 15W * *'), '0 9 15W * *');
+	t.is(formatCronHuman('0 9 * * ?'), '0 9 * * ?');
+	t.is(formatCronHuman('0 9 ? * *'), '0 9 ? * *');
+	// WED contains W but must still format as a weekday name
+	t.is(formatCronHuman('0 9 * * WED'), 'Wed at 9:00');
+	t.is(formatCronHuman('0 9 * * MON,WED,FRI'), 'Mon, Wed, Fri at 9:00');
+});
+
 test('formatCronHuman returns raw expression for unrecognized patterns', t => {
 	// Full specification with month and day-of-week
 	t.is(formatCronHuman('0 9 1 6 MON'), '0 9 1 6 MON');
